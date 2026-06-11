@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrasi Mahasiswa</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 2rem; color: #333; }
+        .card { background: white; padding: 2rem; border-radius: 8px; 
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        h2 { margin-bottom: 1rem; color: #555; }
+        input { width: 100%; padding: 0.75rem; margin-bottom: 1rem;
+                border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
+        button { width: 100%; padding: 0.75rem; background: #4CAF50;
+                 color: white; border: none; border-radius: 4px; 
+                 font-size: 1rem; cursor: pointer; }
+        button:hover { background: #45a049; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem; text-align: left; 
+                 border-bottom: 1px solid #ddd; }
+        th { background: #f8f8f8; color: #555; }
+        .msg { padding: 0.75rem; border-radius: 4px; 
+               margin-bottom: 1rem; display: none; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sistem Registrasi Mahasiswa</h1>
+
+        <div class="card">
+            <h2>Form Registrasi</h2>
+            <div id="msg" class="msg"></div>
+            <input type="text" id="nim" placeholder="NIM">
+            <input type="text" id="nama" placeholder="Nama Lengkap">
+            <input type="text" id="jurusan" placeholder="Jurusan">
+            <input type="email" id="email" placeholder="Email">
+            <button onclick="register()">Daftar</button>
+        </div>
+
+        <div class="card">
+            <h2>Daftar Mahasiswa</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>NIM</th>
+                        <th>Nama</th>
+                        <th>Jurusan</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = "/api";
+
+        async function register() {
+            const data = {
+                nim: document.getElementById("nim").value,
+                nama: document.getElementById("nama").value,
+                jurusan: document.getElementById("jurusan").value,
+                email: document.getElementById("email").value
+            };
+
+            try {
+                const res = await fetch(`${API}/register`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                const json = await res.json();
+                showMsg(res.ok ? json.message : json.error, res.ok);
+                if (res.ok) loadMahasiswa();
+            } catch (e) {
+                showMsg("Gagal konek ke server", false);
+            }
+        }
+
+        async function loadMahasiswa() {
+            try {
+                const res = await fetch(`${API}/mahasiswa`);
+                const data = await res.json();
+                document.getElementById("tableBody").innerHTML = data.map(m => `
+                    <tr>
+                        <td>${m.nim}</td>
+                        <td>${m.nama}</td>
+                        <td>${m.jurusan}</td>
+                        <td>${m.email}</td>
+                    </tr>
+                `).join("");
+            } catch (e) {
+                console.error("Gagal load data", e);
+            }
+        }
+
+        function showMsg(text, success) {
+            const el = document.getElementById("msg");
+            el.textContent = text;
+            el.className = `msg ${success ? "success" : "error"}`;
+            el.style.display = "block";
+            setTimeout(() => el.style.display = "none", 3000);
+        }
+
+        loadMahasiswa();
+    </script>
+</body>
+</html>
