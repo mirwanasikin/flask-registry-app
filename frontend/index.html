@@ -9,21 +9,19 @@
         body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 2rem; }
         .container { max-width: 800px; margin: 0 auto; }
         h1 { text-align: center; margin-bottom: 2rem; color: #333; }
-        .card { background: white; padding: 2rem; border-radius: 8px; 
+        .card { background: white; padding: 2rem; border-radius: 8px;
                 box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem; }
         h2 { margin-bottom: 1rem; color: #555; }
         input { width: 100%; padding: 0.75rem; margin-bottom: 1rem;
                 border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
         button { width: 100%; padding: 0.75rem; background: #4CAF50;
-                 color: white; border: none; border-radius: 4px; 
+                 color: white; border: none; border-radius: 4px;
                  font-size: 1rem; cursor: pointer; }
         button:hover { background: #45a049; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 0.75rem; text-align: left; 
-                 border-bottom: 1px solid #ddd; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
         th { background: #f8f8f8; color: #555; }
-        .msg { padding: 0.75rem; border-radius: 4px; 
-               margin-bottom: 1rem; display: none; }
+        .msg { padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; display: none; }
         .success { background: #d4edda; color: #155724; }
         .error { background: #f8d7da; color: #721c24; }
     </style>
@@ -47,10 +45,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>NIM</th>
-                        <th>Nama</th>
-                        <th>Jurusan</th>
-                        <th>Email</th>
+                        <th>NIM</th><th>Nama</th><th>Jurusan</th><th>Email</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody"></tbody>
@@ -61,12 +56,18 @@
     <script>
         const API = "/api";
 
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = String(str);
+            return div.innerHTML;
+        }
+
         async function register() {
             const data = {
-                nim: document.getElementById("nim").value,
-                nama: document.getElementById("nama").value,
-                jurusan: document.getElementById("jurusan").value,
-                email: document.getElementById("email").value
+                nim: document.getElementById("nim").value.trim(),
+                nama: document.getElementById("nama").value.trim(),
+                jurusan: document.getElementById("jurusan").value.trim(),
+                email: document.getElementById("email").value.trim()
             };
 
             try {
@@ -77,7 +78,12 @@
                 });
                 const json = await res.json();
                 showMsg(res.ok ? json.message : json.error, res.ok);
-                if (res.ok) loadMahasiswa();
+                if (res.ok) {
+                    ["nim", "nama", "jurusan", "email"].forEach(id =>
+                        document.getElementById(id).value = ""
+                    );
+                    loadMahasiswa();
+                }
             } catch (e) {
                 showMsg("Gagal konek ke server", false);
             }
@@ -87,14 +93,17 @@
             try {
                 const res = await fetch(`${API}/mahasiswa`);
                 const data = await res.json();
-                document.getElementById("tableBody").innerHTML = data.map(m => `
-                    <tr>
-                        <td>${m.nim}</td>
-                        <td>${m.nama}</td>
-                        <td>${m.jurusan}</td>
-                        <td>${m.email}</td>
-                    </tr>
-                `).join("");
+                const tbody = document.getElementById("tableBody");
+                tbody.replaceChildren();
+                data.forEach(m => {
+                    const tr = document.createElement("tr");
+                    ["nim", "nama", "jurusan", "email"].forEach(key => {
+                        const td = document.createElement("td");
+                        td.textContent = m[key];
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
             } catch (e) {
                 console.error("Gagal load data", e);
             }
