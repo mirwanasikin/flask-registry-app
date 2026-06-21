@@ -1,4 +1,16 @@
-# Flask Registry App
+<div align="center">
+
+# 🎓 Flask Student Registry App
+
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" width="40" height="40"/>
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" width="40" height="40"/>
+<img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg" width="40" height="40"/>
+
+**Simple Flask Student Registry App**
+
+[Infrastructure Repo](https://gitlab.com/mirwanasikin-productions/aws-ec2-server.git) · [Kubernetes Manifest Repo](https://gitlab.com/mirwanasikin-productions/kubernetes-app)
+
+</div>
 
 > [!IMPORTANT]
 > If you found this repository through my github, keep in mind this is just mirror repository. The main repository is on my [Gitlab](https://gitlab.com/mirwanasikin-productions/flask-registry-app). I'm also going to move my main repository to Gitlab since I'm moving to Gitlab CI now. So if you want to contribute please go to my Gitlab instead.
