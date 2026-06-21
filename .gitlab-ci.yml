@@ -2,6 +2,10 @@ stages:
   - check
   - build
 
+default:
+  tags:
+    - ec2-amazon
+
 variables:
   REGISTRY: registry.gitlab.com
   IMAGE_PATH: $CI_PROJECT_PATH
